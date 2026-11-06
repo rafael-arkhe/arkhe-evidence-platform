@@ -2,7 +2,7 @@
 :root { color-scheme: dark; font: 16px/1.55 system-ui, sans-serif; background: #0a1020; color: #eef2ff; }
 body { margin: 0; }
 header { display: flex; align-items: center; justify-content: space-between; padding: 1rem clamp(1rem, 5vw, 4rem); border-bottom: 1px solid #263450; gap: 1rem; }
-.brand { display: flex; gap: .6rem; align-items: center; font-weight: 750; letter-spacing: .07em; }
+.brand { color: inherit; text-decoration: none; display: flex; gap: .6rem; align-items: center; font-weight: 750; letter-spacing: .07em; }
 .brand-product { color: #bdc9e1; letter-spacing: 0; font-weight: 450; }
 .mark { display: grid; place-items: center; width: 2rem; height: 2rem; background: #2348ba; border: 1px solid #7695ff; border-radius: .55rem; }
 .tag, .eyebrow { font: 700 .75rem/1.4 ui-monospace, monospace; letter-spacing: .09em; color: #a9bdff; }
@@ -48,3 +48,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 footer { font-size: .82rem; padding: 1.5rem 0 2.5rem; }
 @media (max-width: 46rem) { .grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 25rem) { dl { grid-template-columns: minmax(0, 1fr); } dd { margin-bottom: .4rem; } }
+
+button.sample { margin: .25rem 0 .5rem; background: transparent; color: #a9bdff; }
+button.sample:hover:not(:disabled) { background: #1a2949; }

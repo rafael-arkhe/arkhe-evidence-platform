@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import sampleUrl from '../../../demo/demo.ovb?url';
+import sampleNotes from '../../../demo/samples.md?raw';
 import './style.css';
 
 const phases = [
@@ -9,6 +11,7 @@ const phases = [
 ];
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const maximum = 16 * 1024 * 1024;
+const sampleIssuer = sampleNotes.match(/blake3:[a-f0-9]{64}/)[0];
 
 function Receipt({ receipt, proof }) {
   return <details>
@@ -69,9 +72,26 @@ function App() {
     setFile(candidate);
   }
 
-  function verify(tamper = false) {
-    if (!file || busy) return;
-    const pin = issuer.trim();
+  async function trySample() {
+    setBusy(true);
+    setResult(null);
+    setError('');
+    try {
+      const response = await fetch(sampleUrl);
+      if (!response.ok) throw new Error('Pacote de exemplo indisponível.');
+      const sample = new File([await response.blob()], 'exemplo-pix.ovb');
+      setFile(sample);
+      setIssuer(sampleIssuer);
+      verify(false, sample, sampleIssuer);
+    } catch {
+      setBusy(false);
+      setError('Não foi possível abrir o pacote de exemplo.');
+    }
+  }
+
+  function verify(tamper = false, candidate = file, fingerprint = issuer) {
+    if (!candidate || busy) return;
+    const pin = fingerprint.trim();
     if (pin && !/^blake3:[a-f0-9]{64}$/.test(pin)) {
       setError('Use o fingerprint completo no formato blake3: seguido de 64 caracteres hexadecimais.');
       return;
@@ -99,7 +119,7 @@ function App() {
         worker.current = null;
         finish({ error: 'A verificação excedeu 30 segundos.' });
       }, 30_000);
-      worker.current.postMessage({ file, issuer: pin, tamper });
+      worker.current.postMessage({ file: candidate, issuer: pin, tamper });
     } catch {
       finish({ error: 'Não foi possível iniciar o Web Worker.' });
     }
@@ -107,7 +127,7 @@ function App() {
 
   const report = result?.report;
   return <>
-    <header><div className="brand"><span className="mark" aria-hidden="true">A</span> ARKHE <span className="brand-product">Evidence</span></div>
+    <header><a className="brand" href="/" aria-label="Página inicial do Arkhe"><span className="mark" aria-hidden="true">A</span> ARKHE <span className="brand-product">Evidence</span></a>
       <span className="tag">TRACK 01 · HACK BRASIL</span></header>
     <main>
       <section className="intro">
@@ -137,6 +157,7 @@ function App() {
             <button className="primary" disabled={!file || busy} onClick={() => verify()}>Verificar pacote</button>
             <button disabled={!file || busy || !report?.pass} onClick={() => verify(true)}>Simular adulteração</button>
           </div>
+          <button className="sample" type="button" disabled={busy} onClick={trySample}>Testar exemplo Pix</button>
           <div role="status">{busy ? 'Verificando no navegador…' : ''}</div>
           {error && <p className="error" role="alert">{error}</p>}
         </section>
@@ -161,7 +182,7 @@ function App() {
 
       {report?.pass && <section className="panel evidence">
         <p className="eyebrow">03 / EVIDÊNCIAS</p><h2>Recibos verificados</h2>
-        <p className="hint">{report.issuer_pinned ? 'Fingerprint do emissor confirmado.' : 'Assinaturas válidas para a chave incluída no pacote. A identidade do emissor aguarda confirmação independente.'}</p>
+        <p className="hint">{report.issuer_pinned ? (file?.name === 'exemplo-pix.ovb' && issuer.trim() === sampleIssuer ? 'Fingerprint do emissor de demonstração confirmado.' : 'Fingerprint do emissor confirmado.') : 'Assinaturas válidas para a chave incluída no pacote. A identidade do emissor aguarda confirmação independente.'}</p>
         <dl>
           <dt>Pacote</dt><dd><code>{report.bundle_id}</code></dd>
           <dt>Emissor</dt><dd><code>{report.issuer_fingerprint}</code></dd>
