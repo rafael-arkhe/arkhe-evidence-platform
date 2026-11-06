@@ -2,6 +2,8 @@
 
 Demo do Track 1 do Hack Brasil. O simulador gera um Pix e um split fictícios. A API autentica os webhooks, emite recibos assinados com ML-DSA-65 e exporta um pacote OVB verificável por CLI ou no navegador offline.
 
+A [demo pública em arkhe.computer](https://arkhe.computer/evidence/) inclui o botão **Testar exemplo Pix**, um verificador para seus próprios arquivos OVB e uma simulação de adulteração. Abra a página uma vez para disponibilizá-la offline.
+
 ## Começar
 
 Requer Rust 1.96+, Node.js 22.13+, pnpm 11 e o CLI wasm-bindgen 0.2.126.
