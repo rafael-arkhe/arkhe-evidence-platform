@@ -1,0 +1,7 @@
+/target/
+node_modules/
+/dist/
+/apps/verifier-web/src/wasm/
+/.state/
+/*.ovb
+/test-results/

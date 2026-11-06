@@ -1,0 +1,82 @@
+openapi: 3.0.3
+info:
+  title: Arkhe Evidence Track 1
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:3000
+paths:
+  /webhook:
+    post:
+      summary: Autentica um evento sintético e emite um recibo idempotente
+      parameters:
+        - name: X-Provider-Id
+          in: header
+          required: true
+          schema: { type: string, enum: [simulator] }
+        - name: X-Simulator-Signature
+          in: header
+          required: true
+          description: HMAC-SHA256 do corpo bruto, em hexadecimal minúsculo
+          schema: { type: string, pattern: '^[a-f0-9]{64}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [event_id, event_type, occurred_at, amount, currency, payment_method, status]
+              properties:
+                event_id: { type: string, pattern: '^evt_[a-f0-9]{32}$' }
+                event_type: { type: string, enum: [PAYMENT_SETTLED, SPLIT_EXECUTED] }
+                occurred_at: { type: integer, format: int64, minimum: 1 }
+                amount: { type: integer, format: int64, minimum: 1, maximum: 9000000000000, description: Valor em centavos }
+                currency: { type: string, enum: [BRL] }
+                payment_method: { type: string, enum: [PIX, CARD] }
+                status: { type: string, enum: [SETTLED] }
+                end_to_end_id: { type: string, nullable: true, description: Obrigatório para PIX }
+                txid: { type: string, nullable: true, description: Obrigatório para PIX }
+                split_percent: { type: integer, minimum: 1, maximum: 99, nullable: true, description: Obrigatório para SPLIT_EXECUTED }
+      responses:
+        '200':
+          description: Recibo emitido ou recuperado por ID do evento
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [receiptId, mmrLeafIndex, mmrRoot, deduplicated]
+                properties:
+                  receiptId: { type: string }
+                  mmrLeafIndex: { type: integer }
+                  mmrRoot: { type: string }
+                  deduplicated: { type: boolean }
+        '400': { description: Evento inválido }
+        '401': { description: Autenticação inválida }
+        '403': { description: Origem fora do loopback }
+        '409': { description: Capacidade do histórico atingida }
+        '413': { description: Corpo excede 64 KiB }
+        '415': { description: Tipo de conteúdo incompatível }
+  /export:
+    post:
+      summary: Exporta todos os recibos do snapshot local
+      responses:
+        '200':
+          description: OfflineVerificationBundle em ZIP
+          content:
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '409': { description: Histórico vazio }
+  /health:
+    get:
+      summary: Estado da API local e fingerprint do emissor
+      responses:
+        '200':
+          description: API disponível
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, enum: [ok] }
+                  issuerFingerprint: { type: string }
+                  receipts: { type: integer }

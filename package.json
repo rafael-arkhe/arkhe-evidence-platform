@@ -1,0 +1,29 @@
+{
+  "name": "arkhe-evidence-platform",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "build:cli": "cargo build --locked --release -p evidence-cli",
+    "build": "pnpm build:cli && pnpm build:wasm && vite build apps/verifier-web --base=./",
+    "dev:api": "node apps/ingestion-api/server.mjs",
+    "dev:web": "vite apps/verifier-web --host 127.0.0.1 --strictPort",
+    "preview": "vite preview apps/verifier-web --host 127.0.0.1 --strictPort",
+    "test": "cargo test --locked --workspace && node --test tests/api.test.mjs",
+    "test:e2e": "playwright test",
+    "demo": "node scripts/demo.mjs"
+  },
+  "dependencies": {
+    "express": "5.1.0",
+    "react": "19.1.1",
+    "react-dom": "19.1.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.56.1",
+    "vite": "6.4.3"
+  },
+  "packageManager": "pnpm@11.25.0"
+}
