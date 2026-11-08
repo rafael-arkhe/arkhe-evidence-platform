@@ -4,7 +4,7 @@ members = ["crates/evidence-core", "crates/evidence-cli", "crates/evidence-wasm"
 
 [workspace.package]
 edition = "2024"
-license = "MIT OR Apache-2.0"
+license = "AGPL-3.0-only"
 
 [workspace.dependencies]
 evidence-core = { path = "crates/evidence-core" }
